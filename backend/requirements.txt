@@ -1,0 +1,4 @@
+score-reader==0.2.1.1
+fastapi==0.168.0
+uvicorn==0.56.0
+opencv-python==4.11.0.86

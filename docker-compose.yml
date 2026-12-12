@@ -1,0 +1,20 @@
+services:
+  scoreflow:
+    build:
+      context: .
+      args:
+        VITE_APP_NAME: ${VITE_APP_NAME:-ScoreFlow}
+    ports:
+      - "127.0.0.1:${PORT:-3000}:3000"
+    environment:
+      WORKERS: ${WORKERS:-1}
+      MODEL_THREADS: ${MODEL_THREADS:-2}
+      MODEL_WIDTH: ${MODEL_WIDTH:-1344}
+      OCR_DEVICE: ${OCR_DEVICE:-cpu}
+      JOB_TIMEOUT: ${JOB_TIMEOUT:-180}
+      MAX_BYTES: ${MAX_BYTES:-10485760}
+      RESULT_TTL: ${RESULT_TTL:-300}
+    init: true
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
