@@ -1,0 +1,40 @@
+name: Verify ScoreFlow
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["backend/**", "frontend/**", "Dockerfile", "docker-compose.yml", ".github/workflows/verify.yml"]
+permissions:
+  contents: read
+jobs:
+  docker-and-pwa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Verify static PWA
+        working-directory: frontend
+        run: |
+          npm ci
+          npm test
+          npm run build:static
+      - name: Build full Python, Java and web application
+        run: |
+          docker compose config --quiet
+          docker compose up --build --wait --wait-timeout 120
+      - name: Check container, offline practice and live inference
+        working-directory: frontend
+        env:
+          BASE_URL: http://127.0.0.1:3000
+          CHROMIUM: /usr/bin/google-chrome
+        run: |
+          curl --fail "$BASE_URL/api/health"
+          npm run e2e
+      - name: Stop application
+        if: always()
+        run: docker compose down

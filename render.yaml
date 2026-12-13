@@ -1,0 +1,37 @@
+# Optional PAID service. The static browser edition does not need this Blueprint.
+services:
+  - type: web
+    name: scoreflow-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: 1c-2g
+    numInstances: 1
+    healthCheckPath: /api/health
+    autoDeployTrigger: "off"
+    envVars:
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: REQUIRE_HTTPS
+        value: "true"
+      # Only when the service is behind the Render edge, with no direct public port.
+      - key: FORWARDED_ALLOW_IPS
+        value: "*"
+      - key: DISABLE_DOCS
+        value: "1"
+      - key: WORKERS
+        value: "1"
+      - key: MODEL_THREADS
+        value: "1"
+      - key: MODEL_WIDTH
+        value: "1344"
+      - key: JOB_TIMEOUT
+        value: "300"
+      - key: RESULT_TTL
+        value: "180"
+      - key: MAX_BYTES
+        value: "10485760"
+      - key: MAX_UPLOADS
+        value: "2"
+      - key: UPLOADS_PER_MINUTE
+        value: "16"

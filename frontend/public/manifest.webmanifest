@@ -1,1 +1,18 @@
-{"name":"ScoreFlow","short_name":"ScoreFlow","lang":"ja","display":"standalone","start_url":"/","background_color":"#ffffff","theme_color":"#ffffff","icons":[{"src":"/icon192.png","type":"image/png","sizes":"192x192"},{"src":"/icon512.png","type":"image/png","sizes":"512x512"}]}
+{
+  "id": "/",
+  "name": "ScoreFlow",
+  "short_name": "ScoreFlow",
+  "description": "楽譜に書き込み、変拍子のメトロノームと自動譜めくりで練習できます。",
+  "lang": "ja",
+  "categories": ["music", "education", "productivity"],
+  "display": "standalone",
+  "start_url": "/",
+  "scope": "/",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    { "src": "/icon192.png", "type": "image/png", "sizes": "192x192", "purpose": "any" },
+    { "src": "/icon512.png", "type": "image/png", "sizes": "512x512", "purpose": "any" },
+    { "src": "/maskable.png", "type": "image/png", "sizes": "512x512", "purpose": "maskable" }
+  ]
+}

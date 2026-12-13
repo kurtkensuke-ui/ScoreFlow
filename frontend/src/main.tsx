@@ -7,11 +7,11 @@ import { readPages } from "./document";
 import { Modal, Logo } from "./controls";
 import { Library } from "./Library";
 import { Workspace } from "./Workspace";
+import { Install } from "./Install";
 import "./style.css";
 
 document.title = APP;
-if (import.meta.env.PROD && "serviceWorker" in navigator)
-  navigator.serviceWorker.register("/sw.js").catch(console.warn);
+
 function App() {
   const [prefs, preferences] = useState<Preferences>(),
     [items, update] = useState<Score[]>([]);
@@ -187,6 +187,7 @@ function App() {
               <Plus />
               楽譜を追加
             </button>
+            <Install />
           </div>
         ))}
       {prefs && library && (

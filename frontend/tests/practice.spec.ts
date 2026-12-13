@@ -73,6 +73,7 @@ test("画像2枚 → 実モデル → 拍子編集 → 譜めくり → 注釈 �
   await expect.poll(() => black(p)).toBe(true);
   await expect(p.locator(".measure")).toHaveCount(8);
   await expect(p.locator(".meter")).toHaveText("7/8");
+  await expect(p.locator(".measure").nth(2)).toContainText("3/4");
   await expect(p.locator(".speed strong")).toHaveText("96");
   console.log(
     "generation",

@@ -97,7 +97,8 @@ import { Details } from "./Library";
 import { Editor } from "./Editor";
 import { renderPage, exportPDF, thumbnail, readPages } from "./document";
 import { backup, download } from "./storage";
-import { analyze } from "./analysis";
+import { Connection, Install } from "./Install";
+import { analyze, webAI, apiHost } from "./analysis";
 import { reshape } from "./ink";
 
 type Panel =
@@ -912,6 +913,8 @@ export function Workspace({
             {state}
           </span>
           <span className="grow" />
+          <Connection />
+          <Install compact />
           <Btn
             tip="AI解析"
             cls="ai"
@@ -1693,7 +1696,12 @@ export function Workspace({
       {panel === "ai" && (
         <Modal title="AI楽譜解析" close={close}>
           <p>
-            選択した楽譜の画像を、このアプリの解析サーバーに送信します。画像は処理後に破棄し、学習には使用しません。解析結果から新しいテンポトラックを作成します。
+            {webAI
+              ? "オンラインでモデルを取得し、この端末で解析します。画像は送信しません。印刷譜の小節線・符頭・数字の拍子・速度を読み取ります。休符、反復や弱起などは手動で確認してください。"
+              : "選択したページの画像を解析サーバー（" +
+                apiHost +
+                "）に送信します。処理後は画像を破棄し、学習には使用しません。"}
+            解析結果から新しいテンポトラックを作成します。
           </p>
           <Row label="解析範囲">
             <Select
@@ -1725,8 +1733,13 @@ export function Workspace({
               <strong>{pageAt + 1}ページの解析結果</strong>
               <p>
                 {page.ai.boxes.length}小節 · 五線 {page.ai.staffs.length}段 ·
-                音符 {page.ai.notes.length} · 休符 {page.ai.rests.length} ·{" "}
-                {page.ai.seconds}秒
+                {page.ai.engine === "LiteRT Web"
+                  ? "符頭 " + page.ai.notes.length
+                  : "音符 " +
+                    page.ai.notes.length +
+                    " · 休符 " +
+                    page.ai.rests.length}{" "}
+                · {page.ai.seconds}秒
               </p>
               <p>
                 {Object.entries(page.ai.meters)
@@ -1792,6 +1805,7 @@ export function Workspace({
       )}
       {panel === "settings" && (
         <Modal title="設定" close={close}>
+          <Install />
           <Row label="外観">
             <Select
               label="外観"

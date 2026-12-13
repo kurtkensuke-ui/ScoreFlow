@@ -5,11 +5,13 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build && node cache.mjs",
+    "build": "tsc --noEmit && vite build && node cache.mjs && node check-build.mjs",
     "test": "vitest run tests/unit.test.ts",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "build:static": "tsc --noEmit && vite build --mode static && node cache.mjs && node check-build.mjs"
   },
   "dependencies": {
+    "@litertjs/core": "2.6.0",
     "dexie": "^4.2.1",
     "immer": "^11.2.14",
     "lucide-react": "^0.577.0",
@@ -29,5 +31,8 @@
     "typescript": "~5.9.3",
     "vite": "^7.3.5",
     "vitest": "^4.1.0"
+  },
+  "engines": {
+    "node": ">=22.13"
   }
 }

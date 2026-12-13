@@ -16,6 +16,7 @@ from importlib.metadata import version
 from pathlib import Path
 from typing import Literal
 
+from .security import configure
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.staticfiles import StaticFiles
 from PIL import Image
@@ -184,22 +185,13 @@ async def lifespan(app):
     jobs.clear()
 
 
-app = FastAPI(title="ScoreFlow API", lifespan=lifespan)
-
-
-@app.middleware("http")
-async def secure(request: Request, call_next):
-    response = await call_next(request)
-    response.headers.update(
-        {"X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer"}
-    )
-    if request.url.path.startswith("/api"):
-        response.headers["Cache-Control"] = "no-store"
-    if request.url.path in ("/", "/index.html"):
-        response.headers["Content-Security-Policy"] = (
-            "default-src 'self'; img-src 'self' data: blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'wasm-unsafe-eval'; object-src 'none'; base-uri 'self'"
-        )
-    return response
+app = FastAPI(
+    title="ScoreFlow API",
+    lifespan=lifespan,
+    docs_url=None if os.getenv("DISABLE_DOCS") == "1" else "/docs",
+    redoc_url=None if os.getenv("DISABLE_DOCS") == "1" else "/redoc",
+)
+configure(app, LIMIT)
 
 
 @app.get("/api/health")
@@ -243,14 +235,19 @@ async def start(
     ):
         raise HTTPException(415, "PNG・JPEG・WebPのみ対応しています")
     raw = bytearray()
-    async for part in request.stream():
-        if len(raw) + len(part) > LIMIT:
-            raise HTTPException(413, "画像サイズが上限を超えました")
-        raw.extend(part)
+    try:
+        async with asyncio.timeout(30):
+            async for part in request.stream():
+                if len(raw) + len(part) > LIMIT:
+                    raise HTTPException(413, "画像サイズが上限を超えました")
+                raw.extend(part)
+    except TimeoutError:
+        raise HTTPException(408, "アップロードに時間がかかりすぎています。") from None
     try:
         with Image.open(io.BytesIO(raw), formats=("PNG", "JPEG", "WEBP")) as img:
             if (
-                img.width * img.height > 14_000_000
+                Image.MIME.get(img.format) != request.headers.get("content-type")
+                or img.width * img.height > 14_000_000
                 or min(img.size) < 50
                 or max(img.size) > 20 * min(img.size)
                 or getattr(img, "is_animated", False)
@@ -259,7 +256,7 @@ async def start(
             img.verify()
     except Exception:
         raise HTTPException(422, "無効な画像です。寸法や形式を確認してください。")
-    if len(tasks) >= 8:
+    if len(tasks) >= 8 or len(jobs) >= 80:
         raise HTTPException(429, "待機件数が上限に達しました。")
     job = AnalysisJob(id=secrets.token_urlsafe(24))
     jobs[job.id] = job

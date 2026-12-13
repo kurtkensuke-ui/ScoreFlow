@@ -31,6 +31,8 @@
 | @esbuild/win32-ia32 | 0.28.2 | MIT |
 | @esbuild/win32-x64 | 0.28.2 | MIT |
 | @jridgewell/sourcemap-codec | 1.6.0 | MIT |
+| @litertjs/core | 2.6.0 | Apache-2.0 |
+| @litertjs/wasm-utils | 2.6.0 | Apache-2.0 |
 | @napi-rs/canvas | 0.1.100 | MIT |
 | @napi-rs/canvas-android-arm64 | 0.1.100 | MIT |
 | @napi-rs/canvas-darwin-arm64 | 0.1.100 | MIT |
@@ -180,6 +182,7 @@
 | pillow | 12.3.0 | MIT-CMU |
 | pluggy | 1.7.0 | MIT |
 | protobuf | 4.25.9 | 3-Clause BSD License |
+| psutil | 7.2.2 | BSD-3-Clause |
 | pyasn1 | 0.6.5 | BSD-2-Clause |
 | pyasn1_modules | 0.4.2 | BSD |
 | pyclipper | 1.4.0 | MIT |

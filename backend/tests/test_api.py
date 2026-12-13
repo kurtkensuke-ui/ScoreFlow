@@ -15,6 +15,12 @@ def test_invalid_and_cancel():
         assert client.get("/api/health").json()["java"]
         assert client.post(url, content=b"jpg").status_code == 415
         assert client.post(url, content=b"wrong", headers=headers).status_code == 422
+        assert (
+            client.post(
+                url, content=image, headers={"Content-Type": "image/jpeg"}
+            ).status_code
+            == 422
+        )
         handle = client.post(url, content=image, headers=headers).json()["id"]
         assert client.delete(url + "/" + handle).is_success
         assert client.get(url + "/" + handle).status_code == 404
