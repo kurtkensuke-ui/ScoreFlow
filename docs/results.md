@@ -4,6 +4,10 @@
 
 [公開中のScoreFlow](https://kurtkensuke-ui.github.io/ScoreFlow/) は [gh-pages ブランチ](https://github.com/kurtkensuke-ui/ScoreFlow/tree/gh-pages) から [GitHub Pages](https://github.com/kurtkensuke-ui/ScoreFlow/actions/runs/49070553688) で配信しています。HTTPSでリダイレクトなしの HTTP 200 を確認しました。通常のChromiumプロファイルでManifestとインストール条件はともにエラー0件でした。Service Worker が /ScoreFlow/ の範囲で221ファイルを保存し、通信を切って再起動した後も楽譜を表示できました。
 
+新しい公開URLで [macOSのWebKitとWindowsのChromiumの自動試験](https://github.com/kurtkensuke-ui/ScoreFlow/actions/runs/49070673634) が各5件成功しました。インストール案内、AI解析、書き込み、オフラインの自動譜めくり、PDF操作を含みます。ローカルの /ScoreFlow/ でも同じ5件を確認しました。
+
+旧URLで作成したテスト用バックアップを新URLでオフラインのまま読み込みました。再読み込み後も画像が表示され、編集後の拍子5/8とテンポ240 BPMを確認しました。移行は楽譜ごとに旧URLで「書き出し」→「バックアップ（.scoreflow）」を選び、新URLの「楽譜を追加」でファイルを読み込みます。
+
 ## 移行前の一般公開版の確認（2026年12月13日）
 
 対象は移行前の配信環境と、[GitHub版](https://github.com/kurtkensuke-ui/ScoreFlow/commit/caeb69fcdc0cfa9ec5ca96c5c8ddf43fed09678f) のビルドです。
