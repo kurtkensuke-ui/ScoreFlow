@@ -1,0 +1,33 @@
+name: Test published ScoreFlow
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  production:
+    name: Production on ${{ matrix.os }} with ${{ matrix.browser }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            browser: webkit
+          - os: windows-latest
+            browser: chromium
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npx playwright install ${{ matrix.browser }}
+      - name: Test HTTPS installation flow, AI, ink and offline playback
+        env:
+          BASE_URL: https://scoreflow-practice.endearingfox64.chatgpt.site
+        run: npx playwright test tests/install.spec.ts tests/practice.spec.ts --browser=${{ matrix.browser }}
