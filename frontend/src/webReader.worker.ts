@@ -1,3 +1,4 @@
+import { asset } from "./paths";
 // Same segmentation model as the Docker API. The JS decoder is optimized for printed practice scores.
 import { loadLiteRt, loadAndCompile, Tensor } from "@litertjs/core";
 import { decode } from "./webScore";
@@ -22,7 +23,7 @@ self.onmessage = async ({
   try {
     const start = performance.now();
     progress(4, "解析モデルを取得中");
-    const base = self.location.origin + "/online/";
+    const base = self.location.origin + asset("/online/");
     const res = await fetch(base + "music_sheets_v4_float16.tflite", {
       cache: "no-store",
       redirect: "error",

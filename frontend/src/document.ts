@@ -1,3 +1,4 @@
+import { asset } from "./paths";
 import { uid, type ScorePage, type Score } from "./model";
 import { storeAssets, file, limit } from "./storage";
 import { composite } from "./ink";
@@ -12,10 +13,10 @@ async function pdf(id: string, blob?: Blob) {
       return lib.getDocument({
         data: await (blob ?? (await file(id))).arrayBuffer(),
         isEvalSupported: false,
-        cMapUrl: "/cmaps/",
+        cMapUrl: asset("/cmaps/"),
         cMapPacked: true,
-        standardFontDataUrl: "/standard_fonts/",
-        wasmUrl: "/wasm/",
+        standardFontDataUrl: asset("/standard_fonts/"),
+        wasmUrl: asset("/wasm/"),
       }).promise;
     })();
     documents.set(id, doc);
@@ -66,7 +67,7 @@ async function raster(page: ScorePage, requested: number, raw?: Blob) {
   ctx.fillRect(0, 0, c.width, c.height);
   if (page.edition && requested <= 1600 && w === 1 && h === 1 && turn === 0) {
     const img = new Image();
-    img.src = "/p" + page.edition + ".png";
+    img.src = asset("/p" + page.edition + ".png");
     await img.decode();
     ctx.drawImage(img, 0, 0, c.width, c.height);
   } else if (page.original) {

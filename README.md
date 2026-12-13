@@ -1,6 +1,6 @@
 # ScoreFlow
 
-[**ScoreFlow を開く**](https://scoreflow-practice.endearingfox64.chatgpt.site/)　·　[操作ガイド](docs/user.md)　·　[検証結果](docs/results.md)
+[**ScoreFlow を開く**](https://kurtkensuke-ui.github.io/ScoreFlow/)　·　[操作ガイド](docs/user.md)　·　[検証結果](docs/results.md)
 
 楽譜を開き、変拍子のメトロノームに合わせて練習できる日本語のWebアプリです。アカウントは不要です。初回はピアノ譜「Canon in D」が開きます。「楽譜を追加」で自分のPDFや画像を読み込めます。
 
@@ -19,9 +19,11 @@
 
 楽譜、注釈、解析結果、テンポトラックはブラウザの IndexedDB に自動保存されます。URLや端末、ブラウザ、インストール前後で保存領域が分かれることがあります。移行前やサイトデータ消去前に、各楽譜の「書き出し」から**バックアップ（.scoreflow）**を保存し、移行先で「楽譜を追加」から読み込んでください。ストレージの空き容量不足、OSによる自動削除、プライベートブラウズに注意してください。
 
+**以前のURLで使っていた方へ**　保存領域はドメインごとに分かれます。以前のアプリを削除する前に、必要な楽譜を1曲ずつバックアップし、新URLのアプリに読み込んでください。書き込みとテンポの復元を確認してから、古いアイコンを整理してください。
+
 ## 公開構成と料金
 
-上記の一般公開URLは **Sites で配信している静的PWA** です。GitHub の main とは独立して公開しています。Vercel と Render へのデプロイは以下の手順で選択できます。
+公開版は **GitHub Pages** から直接配信しています。ソースは main、配信ファイルは gh-pages にあり、main だけを更新しても公開版は切り替わりません。Vercel と Render へのデプロイは以下の手順で選択できます。
 
 | 構成 | AI処理と適した使い方 |
 |---|---|
@@ -52,7 +54,15 @@ git push -u origin main
 
 コミット前に .env、秘密鍵、個人の楽譜・バックアップが含まれないことを確認してください。以降は変更をコミットして main へ push します。GitHub Actions の Verify ScoreFlow は静的ビルド、Dockerビルド、実モデルを使うブラウザ試験を実行します。
 
-### 2. フロントエンドを Vercel で公開
+### 2. フロントエンドを公開
+
+#### GitHub Pages（現在の公開先）
+
+Node.js 24 を用意し、frontend で npm ci、npm run build:pages を実行します。ScoreFlow リポジトリのパス `/ScoreFlow/` に合わせてビルドされます。別名のリポジトリに移す場合は package.json の build:pages の --base を変更してください。
+
+ビルドした dist の**中身だけ**と空の .nojekyll を配信用ブランチ gh-pages の直下に置きます。リポジトリの Settings → Pages で Deploy from a branch、gh-pages、/ (root) を選択します。公開後は HTTPS を有効にし、Actions の pages build and deployment で配信状況を確認します。更新時も同じブランチに最新版の配信ファイルをコミットします。ソースコード、環境変数ファイル、個人の楽譜は配信用ブランチに配置しないでください。
+
+#### Vercel
 
 1. [Vercelでプロジェクトをインポート](https://vercel.com/new)し、GitHubの ScoreFlow を選択します。必要な場合はこのリポジトリへのアクセスを許可します。
 2. **Root Directory を frontend** に設定し、Vite、Node.js 24、Production Branch は main を選びます。frontend/vercel.json でインストールは npm ci、ビルドは npm run build:static、出力先は dist に設定済みです。
@@ -75,7 +85,7 @@ docker build --target api -t scoreflow-api .
 
 ### 4. 公開後の確認
 
-- 本番URLの /manifest.webmanifest、/sw.js、/icon512.png を取得できることを確認します。設定のインストール案内で準備完了を待ちます。
+- アプリの公開先ディレクトリにある manifest.webmanifest、sw.js、icon512.png を取得できることを確認します。設定のインストール案内で準備完了を待ちます。
 - backend/tests/mixed.png を2枚読み込んで解析します。第1小節の7/8、第3小節の3/4、BPM 96、計8小節を確認します。
 - ペンで書き込み、テンポを編集して再読み込みします。機内モードで起動し直し、閲覧、追記、メトロノーム再生、4小節目からの自動譜めくりを確認します。新しい解析は接続を求めます。
 - [ブラウザの自動試験](docs/development.md)は BASE_URL に本番URLを指定して実行できます。サーバー版では試験譜の画像を送信します。

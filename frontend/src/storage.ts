@@ -1,3 +1,4 @@
+import { asset } from "./paths";
 import Dexie, { type Table } from "dexie";
 import {
   defaults,
@@ -59,7 +60,7 @@ export async function clean() {
   });
 }
 export async function file(id: string) {
-  if (id === "canon") return (await fetch("/canon.pdf")).blob();
+  if (id === "canon") return (await fetch(asset("/canon.pdf"))).blob();
   const result = await db.files.get(id);
   if (!result) throw Error("元データが見つかりません。");
   return "blob" in result

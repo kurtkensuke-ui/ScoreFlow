@@ -1,3 +1,4 @@
+import { asset } from "./paths";
 import {
   useEffect,
   useLayoutEffect,
@@ -76,7 +77,7 @@ export function Paper({
       !page.rotation &&
       page.crop[2] === 1 &&
       page.crop[3] === 1
-        ? "/p" + page.edition + ".png"
+        ? asset("/p" + page.edition + ".png")
         : "",
     ),
     [load, setLoad] = useState(active),
@@ -142,7 +143,7 @@ export function Paper({
       page.crop[3] === 1 &&
       quality === 1500
     )
-      setPict("/p" + page.edition + ".png");
+      setPict(asset("/p" + page.edition + ".png"));
     else
       renderPage(page, quality)
         .then((blob) => {

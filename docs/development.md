@@ -59,7 +59,7 @@ python backend/scripts/check_files.py frontend/test-results/downloads
 cd frontend
 npm ci
 npx playwright install chromium
-BASE_URL=https://scoreflow-practice.endearingfox64.chatgpt.site npx playwright test tests/install.spec.ts tests/practice.spec.ts
+BASE_URL=https://kurtkensuke-ui.github.io/ScoreFlow/ npx playwright test tests/install.spec.ts tests/practice.spec.ts
 ~~~
 
 通常のChromiumプロファイルで開き、開発者ツールの Application → Manifest と Service Workers からアイコン、スコープ、インストール条件を確認します。プライベートブラウズではインストールが制限されます。自動試験のChrome用ボタンは beforeinstallprompt イベントを模擬しており、OSへアプリをインストールしません。

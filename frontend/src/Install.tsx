@@ -1,3 +1,4 @@
+import { asset, basePath } from "./paths";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import {
   CheckCircle2,
@@ -58,7 +59,7 @@ async function cacheApp() {
   }
   change({ offline: "loading" });
   try {
-    const reg = await navigator.serviceWorker.register("/sw.js", {
+    const reg = await navigator.serviceWorker.register(asset("/sw.js"), {
       updateViaCache: "none",
     });
     if (!reg.active && reg.installing) {
@@ -69,7 +70,7 @@ async function cacheApp() {
       });
     }
     const ready = await navigator.serviceWorker.ready;
-    if (!ready.active || !(await caches.match("/"))) throw Error();
+    if (!ready.active || !(await caches.match(basePath))) throw Error();
     change({ offline: "ready" });
   } catch {
     change({ offline: "failed" });
@@ -165,7 +166,7 @@ export function Install({ compact = false }: { compact?: boolean }) {
           close={() => set(false)}
         >
           <div className="installHero flex">
-            <img src="/icon192.png" alt="" width="52" height="52" />
+            <img src={asset("/icon192.png")} alt="" width="52" height="52" />
             <div>
               <strong>{APP}</strong>
               <div>

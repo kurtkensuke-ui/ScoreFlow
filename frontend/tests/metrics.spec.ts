@@ -33,7 +33,7 @@ test("キャッシュ・ペン・AudioContext時刻を計測", async ({ page: p 
       () =>
         document.querySelector<HTMLImageElement>(".sheet img")?.naturalWidth,
     );
-  await p.goto("/");
+  await p.goto("./");
   await wait();
   const load = await p.evaluate(() => performance.now());
   await p.getByTitle("次のページ").click();
@@ -107,7 +107,7 @@ for (const [width, height] of [
 ]) {
   test(width + "x" + height, async ({ page: p }) => {
     await p.setViewportSize({ width, height });
-    await p.goto("/");
+    await p.goto("./");
     await p.waitForSelector(".notation");
     const sizes = await p.evaluate(() =>
       Array.from(

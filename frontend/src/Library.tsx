@@ -1,3 +1,4 @@
+import { asset } from "./paths";
 import { useState } from "react";
 import {
   FolderPlus,
@@ -214,7 +215,7 @@ export function Library({
         {docs.map((s) => (
           <article key={s.id}>
             <button className="openDoc" onClick={() => open(s)}>
-              <img src={s.pages[0].thumb} />
+              <img src={asset(s.pages[0].thumb)} />
               <div>
                 <strong>{s.title}</strong>
                 <p>

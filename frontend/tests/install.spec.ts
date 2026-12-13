@@ -4,7 +4,7 @@ test("インストール案内、OS切替、オフライン起動、再接続", 
   page,
   context,
 }) => {
-  await page.goto("/");
+  await page.goto("./");
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
   const open = page.getByRole("button", {
     name: "アプリをインストール",
@@ -24,10 +24,17 @@ test("インストール案内、OS切替、オフライン起動、再接続", 
     await expect(dlg.locator("ol")).toContainText(keyword);
   }
   const manifest = await page.evaluate(
-    async () => await (await fetch("/manifest.webmanifest")).json(),
+    async () => await (await fetch("./manifest.webmanifest")).json(),
   );
   expect(manifest.display).toBe("standalone");
-  expect(manifest.start_url).toBe("/");
+  const base = new URL("./", page.url()).href;
+  expect(new URL(manifest.start_url, base).href).toBe(base);
+  expect(new URL(manifest.scope, base).href).toBe(base);
+  expect(
+    await page.evaluate(
+      async () => (await navigator.serviceWorker.ready).scope,
+    ),
+  ).toBe(base);
   for (const icon of manifest.icons) {
     const dimensions = await page.evaluate(async (src) => {
       const img = new Image();
@@ -42,13 +49,16 @@ test("インストール案内、OS切替、オフライン起動、再接続", 
       const cache = await caches.open(
         (await caches.keys()).find((x) => x.startsWith("sf-"))!,
       );
-      return (await cache.keys()).filter((r) =>
-        /^\/(api|online)\//.test(new URL(r.url).pathname),
+      const base = new URL("./", location.href).href;
+      return (await cache.keys()).filter(
+        (r) =>
+          !r.url.startsWith(base) ||
+          /^(api|online)\//.test(r.url.slice(base.length)),
       ).length;
     }),
   ).toBe(0);
   await context.setOffline(true);
-  await page.goto("/?open=pwa");
+  await page.goto("./?open=pwa");
   await expect(page.locator(".connection")).toBeVisible();
   await expect(page.locator(".notation").first()).toBeVisible();
   await context.setOffline(false);
@@ -63,7 +73,7 @@ test("iPadOS判定と設定からの導線", async ({ browser, baseURL }) => {
     userAgent:
       "Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Safari/604.1",
   });
-  await p.goto("/");
+  await p.goto("./");
   await p.getByRole("button", { name: "設定", exact: true }).click();
   await p
     .getByRole("dialog")
@@ -81,7 +91,7 @@ test("iPadOS判定と設定からの導線", async ({ browser, baseURL }) => {
 });
 
 test("Chromeのインストール要求は利用者が押した時だけ発火", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("./");
   await page.evaluate(() => {
     const event = new Event("beforeinstallprompt", { cancelable: true });
     Object.assign(event, {

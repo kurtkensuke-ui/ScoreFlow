@@ -8,6 +8,7 @@
     "build": "tsc --noEmit && vite build && node cache.mjs && node check-build.mjs",
     "test": "vitest run tests/unit.test.ts",
     "e2e": "playwright test",
+    "build:pages": "tsc --noEmit && vite build --mode static --base /ScoreFlow/ && node cache.mjs && node check-build.mjs",
     "build:static": "tsc --noEmit && vite build --mode static && node cache.mjs && node check-build.mjs"
   },
   "dependencies": {

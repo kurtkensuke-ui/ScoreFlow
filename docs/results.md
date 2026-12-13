@@ -1,8 +1,12 @@
 # テスト結果と性能測定
 
-## 一般公開版の確認（2026年12月13日）
+## GitHub Pagesへの移行（2026年12月13日）
 
-対象は [公開中のScoreFlow](https://scoreflow-practice.endearingfox64.chatgpt.site/) と、[GitHub版](https://github.com/kurtkensuke-ui/ScoreFlow/commit/caeb69fcdc0cfa9ec5ca96c5c8ddf43fed09678f) のビルドです。
+[公開中のScoreFlow](https://kurtkensuke-ui.github.io/ScoreFlow/) は [gh-pages ブランチ](https://github.com/kurtkensuke-ui/ScoreFlow/tree/gh-pages) から [GitHub Pages](https://github.com/kurtkensuke-ui/ScoreFlow/actions/runs/49070553688) で配信しています。HTTPSでリダイレクトなしの HTTP 200 を確認しました。通常のChromiumプロファイルでManifestとインストール条件はともにエラー0件でした。Service Worker が /ScoreFlow/ の範囲で221ファイルを保存し、通信を切って再起動した後も楽譜を表示できました。
+
+## 移行前の一般公開版の確認（2026年12月13日）
+
+対象は移行前の配信環境と、[GitHub版](https://github.com/kurtkensuke-ui/ScoreFlow/commit/caeb69fcdc0cfa9ec5ca96c5c8ddf43fed09678f) のビルドです。
 
 | 環境 | 結果 |
 |---|---|

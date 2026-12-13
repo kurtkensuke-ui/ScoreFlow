@@ -57,7 +57,7 @@ test("画像2枚 → 実モデル → 拍子編集 → 譜めくり → 注釈 �
   p.on("console", (m) => {
     if (m.type() === "error") console.log("console", m.text().slice(0, 130));
   });
-  await p.goto("/");
+  await p.goto("./");
   await ready(p);
   console.log("initial", await p.evaluate(() => performance.now()));
   await p.evaluate(() => navigator.serviceWorker.ready.then(() => true));
@@ -163,7 +163,7 @@ test("画像2枚 → 実モデル → 拍子編集 → 譜めくり → 注釈 �
   expect(errors).toEqual([]);
 });
 test("PDF読み込み・見開き・回転・Undo", async ({ page: p }) => {
-  await p.goto("/");
+  await p.goto("./");
   await ready(p);
   await btn(p, "楽譜を追加").click();
   await p

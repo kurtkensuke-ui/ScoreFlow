@@ -1,3 +1,4 @@
+import { asset } from "./paths";
 import {
   useState,
   useEffect,
@@ -485,7 +486,7 @@ export function Workspace({
       if (!p.edition) renderPage(p).catch(() => {});
       else {
         const img = new Image();
-        img.src = "/p" + p.edition + ".png";
+        img.src = asset("/p" + p.edition + ".png");
         img.decode().catch(() => {});
       }
     }
@@ -972,7 +973,7 @@ export function Workspace({
                     title={i + 1 + "ページに移動"}
                   >
                     <img
-                      src={p.thumb}
+                      src={asset(p.thumb)}
                       alt={i + 1 + "ページのサムネイル"}
                       loading="lazy"
                     />
@@ -1164,7 +1165,7 @@ export function Workspace({
             >
               <div
                 style={{
-                  backgroundImage: "url(" + previewPage.thumb + ")",
+                  backgroundImage: "url(" + asset(previewPage.thumb) + ")",
                   backgroundPosition:
                     "center " +
                     Math.max(0, (preview.box[1] - 0.04) * 100) +
@@ -1863,7 +1864,7 @@ export function Workspace({
             <a
               className="action blue"
               download="ScoreFlow.zip"
-              href="/ScoreFlow.zip"
+              href={asset("/ScoreFlow.zip")}
             >
               <Download />
               ソースコード・マニュアル一式（ZIP）
