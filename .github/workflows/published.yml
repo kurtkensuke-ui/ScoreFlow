@@ -1,5 +1,11 @@
 name: Test published ScoreFlow
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      candidate:
+        description: Test a fresh build locally before release
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -19,15 +25,19 @@ jobs:
       run:
         working-directory: frontend
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: 24
       - run: npm ci
       - run: npx playwright install ${{ matrix.browser }}
-      - name: Test HTTPS installation flow, AI, ink and offline playback
+      - name: Build candidate PWA
+        if: inputs.candidate
+        run: npm run build:static
+      - name: Test installation flow, AI, ink and offline playback
         env:
+          TEST_STATIC_BUILD: ${{ inputs.candidate && '1' || '' }}
           BASE_URL: https://scoreflow-practice.endearingfox64.chatgpt.site
         run: npx playwright test tests/install.spec.ts tests/practice.spec.ts --browser=${{ matrix.browser }}

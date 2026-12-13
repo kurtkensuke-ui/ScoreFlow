@@ -1,5 +1,5 @@
 import { uid, type ScorePage, type Score } from "./model";
-import { db, file, limit } from "./storage";
+import { storeAssets, file, limit } from "./storage";
 import { composite } from "./ink";
 import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import type { PDFDocumentProxy } from "pdfjs-dist";
@@ -195,7 +195,7 @@ export async function readPages(files: File[], progress: (s: string) => void) {
       }),
     });
   }
-  await db.files.bulkPut(assets);
+  await storeAssets(assets);
   return pages;
 }
 export async function exportPDF(

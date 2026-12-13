@@ -9,6 +9,15 @@ const ready = async (p: Page) =>
   p.waitForFunction(
     () => document.querySelector<HTMLImageElement>(".notation")?.naturalWidth,
   );
+async function importSelected(p: Page) {
+  await btn(p, "読み込む").click();
+  await expect(
+    p.getByRole("dialog").or(p.locator(".toast")).first(),
+  ).toBeVisible({ timeout: 30000 });
+  const message = await p.locator(".toast").allInnerTexts();
+  if (message.length) throw Error("楽譜の取込に失敗: " + message.join(" "));
+  await expect(btn(p, "解析を開始")).toBeVisible({ timeout: 10000 });
+}
 async function stroke(p: Page) {
   const r = (await p.locator(".sheet").first().boundingBox())!;
   const x = r.x + r.width * 0.3,
@@ -59,7 +68,7 @@ test("画像2枚 → 実モデル → 拍子編集 → 譜めくり → 注釈 �
       "../backend/tests/mixed.png",
       "../backend/tests/mixed.png",
     ]);
-  await btn(p, "読み込む").click();
+  await importSelected(p);
   await btn(p, "解析を開始").click();
   await expect(p.locator(".progress")).toBeVisible();
   await stroke(p);
@@ -160,7 +169,7 @@ test("PDF読み込み・見開き・回転・Undo", async ({ page: p }) => {
   await p
     .locator('input[type=file][accept*="scoreflow"]')
     .setInputFiles("public/canon.pdf");
-  await btn(p, "読み込む").click();
+  await importSelected(p);
   await btn(p, "あとで").click();
   await ready(p);
   await stroke(p);

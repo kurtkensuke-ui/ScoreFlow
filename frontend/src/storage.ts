@@ -7,10 +7,12 @@ import {
   type Preferences,
   type Score,
 } from "./model";
+type Asset = { id: string; blob: Blob };
+type RecordData = Asset | { id: string; bytes: ArrayBuffer; type: string };
 class Store extends Dexie {
   scores!: Table<Score, string>;
   prefs!: Table<Preferences, string>;
-  files!: Table<{ id: string; blob: Blob }, string>;
+  files!: Table<RecordData, string>;
   constructor() {
     super("scoreflow");
     this.version(1).stores({ scores: "id,updated", files: "id", prefs: "key" });
@@ -60,7 +62,40 @@ export async function file(id: string) {
   if (id === "canon") return (await fetch("/canon.pdf")).blob();
   const result = await db.files.get(id);
   if (!result) throw Error("元データが見つかりません。");
-  return result.blob;
+  return "blob" in result
+    ? result.blob
+    : new Blob([result.bytes], { type: result.type });
+}
+
+// Some WebKit data stores reject Blob values (notably nonpersistent profiles).
+// Keep the original binary records readable. Convert *before* opening the
+// retry transaction, otherwise Blob.arrayBuffer() can auto-commit IndexedDB.
+let preferBytes = false;
+export async function storeAssets(assets: Asset[], score?: Score) {
+  const commit = (values: RecordData[]) =>
+    db.transaction("rw", db.files, db.scores, async () => {
+      await db.files.bulkPut(values);
+      if (score) await db.scores.put(score);
+    });
+  if (!preferBytes) {
+    try {
+      await commit(assets);
+      return;
+    } catch (error) {
+      if (
+        error instanceof Error &&
+        /QuotaExceeded|SecurityError|DatabaseClosed/.test(
+          error.name + " " + error.message,
+        )
+      )
+        throw error;
+    }
+  }
+  const buffers: RecordData[] = [];
+  for (const { id, blob } of assets)
+    buffers.push({ id, type: blob.type, bytes: await blob.arrayBuffer() });
+  await commit(buffers);
+  preferBytes = true;
 }
 export const limit = 180 * 1024 * 1024;
 // A length-prefixed manifest followed by the source files; no base64 copies of PDFs.
@@ -122,10 +157,7 @@ export async function restore(blob: Blob) {
     if (p.original) p.original = remap.get(p.original)!;
     delete p.edition;
   }
-  await db.transaction("rw", db.files, db.scores, async () => {
-    await db.files.bulkPut(files);
-    await db.scores.put(s);
-  });
+  await storeAssets(files, s);
   return s;
 }
 export function download(blob: Blob, name: string) {

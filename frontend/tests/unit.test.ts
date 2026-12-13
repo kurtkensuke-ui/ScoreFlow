@@ -1,5 +1,5 @@
 import "fake-indexeddb/auto";
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { parseMidi } from "midi-file";
 import {
   compile,
@@ -19,7 +19,7 @@ import {
   type Point,
 } from "../src/model";
 import { reshape, bounds, inside, near } from "../src/ink";
-import { db, backup, restore } from "../src/storage";
+import { db, backup, restore, storeAssets, file } from "../src/storage";
 const s = included();
 const b = bar("page", undefined, 120);
 describe("音楽時間軸", () => {
@@ -187,4 +187,29 @@ describe("ファイル出力と保存", () => {
     expect(copy.pages[0].source).not.toBe(id);
     await expect(restore(data.slice(0, data.size - 1))).rejects.toThrow();
   });
+});
+
+it("IndexedDBがBlob保存を拒否したときも元ファイルとノートを復元できる", async () => {
+  const id = uid(),
+    score = included(),
+    data = new Blob(["%PDF-1.7"], { type: "application/pdf" });
+  score.pages.forEach((p) => (p.source = id));
+  const put = vi
+    .spyOn(db.files, "bulkPut")
+    .mockRejectedValueOnce(
+      new DOMException("Cannot store Blob", "DataCloneError"),
+    );
+  try {
+    await storeAssets([{ id, blob: data }], score);
+    const stored = await file(id);
+    expect(stored.type).toBe(data.type);
+    expect(await stored.text()).toBe(await data.text());
+    const doc = await restore(await backup(score));
+    expect((await db.scores.get(doc.id))?.tracks).toEqual(score.tracks);
+    expect(await (await file(doc.pages[0].source)).text()).toBe(
+      await data.text(),
+    );
+  } finally {
+    put.mockRestore();
+  }
 });
