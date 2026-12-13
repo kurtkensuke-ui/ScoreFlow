@@ -7,7 +7,10 @@ flowchart TD
     A[ファイル・カメラ] --> B[ブラウザ PDF.js / pdf-lib]
     B --> D[(IndexedDB)]
     B --> C[譜面と注釈 Canvas]
-    B -->|同意後にページ画像のみ| F[FastAPI ジョブ受付]
+    B -->|公開版、画像は端末内| W[Web Worker・LiteRT.js]
+    Net[オンライン取得するTFLiteモデル] --> W
+    W -->|数字の拍子・速度・小節の推定| D
+    B -->|サーバー版のみ、同意後にページ画像のみ| F[FastAPI ジョブ受付]
     F --> G[常駐 Python ワーカー]
     G --> H[OpenCV と Bravura 拍子照合]
     H --> I[score-reader TFLite / OCR / Java]
@@ -27,7 +30,7 @@ flowchart TD
 
 ## ブラウザのデータ
 
-永続化の窓口は frontend/src/storage.ts、スキーマは model.ts です。scoreflow データベースの第2版では recent を追加し、旧版は updated を引き継ぎます。バイナリを楽譜本体から切り離し、譜面本体の更新で再コピーせずに済むようにしています。タブ間での競合調停はありません。
+永続化の窓口は frontend/src/storage.ts、スキーマは model.ts です。scoreflow データベースの第2版では recent を追加し、旧版は updated を引き継ぎます。ファイルは通常 Blob で保存し、Blob 保存に失敗した WebKit などでは ArrayBuffer と MIME に切り替えます。既存データの変換は不要です。バイナリを楽譜本体から切り離し、譜面本体の更新で再コピーせずに済むようにしています。タブ間での競合調停はありません。
 
 | 型 | 主な内容 |
 |---|---|

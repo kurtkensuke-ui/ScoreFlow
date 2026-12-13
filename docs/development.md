@@ -50,3 +50,29 @@ python backend/scripts/check_files.py frontend/test-results/downloads
 標準配布はCPU向けです。CUDA対応OCRを試す場合は、NVIDIA ドライバー、CUDA、cuDNN と互換のある onnxruntime-gpu を別環境で使用し、CPU版と共存させないでください。CUDAExecutionProvider を確認して OCR_DEVICE=cuda を指定します。この切替は未実機検証です。楽譜本体のセグメンテーションは上流のCPUモデルです。
 
 公開前にTLS、接続元単位の利用制限、実行資源の監視、プロセス監督、ログの最小化、容量監視、ブラウザごとの実機試験を用意してください。既定ではアカウントと永続サーバーDBはありません。クライアント向けドメインを固定し、配信元の変更前にはバックアップを案内します。ジョブURLをリバースプロキシのアクセスログに残さないでください。
+
+## PWAと公開版の検証
+
+静的版を確認する場合は frontend で npm ci と npm run build:static を実行し、npm exec vite preview -- --host 127.0.0.1 で dist を配信します。表示されたルートURLを BASE_URL に指定します。開発用の npm run dev は Service Worker を登録しません。
+
+~~~sh
+cd frontend
+npm ci
+npx playwright install chromium
+BASE_URL=https://scoreflow-practice.endearingfox64.chatgpt.site npx playwright test tests/install.spec.ts tests/practice.spec.ts
+~~~
+
+通常のChromiumプロファイルで開き、開発者ツールの Application → Manifest と Service Workers からアイコン、スコープ、インストール条件を確認します。プライベートブラウズではインストールが制限されます。自動試験のChrome用ボタンは beforeinstallprompt イベントを模擬しており、OSへアプリをインストールしません。
+
+| 設定 | 用途 |
+|---|---|
+| frontend/.env.static | npm run build:static の既定で VITE_AI_MODE=browser を読み込む |
+| VITE_API_ORIGIN | フロントエンドのビルド時に指定するAPIのオリジン。HTTPS必須。localhost のみ HTTP 可。VITE_AI_MODE より優先 |
+| ALLOWED_ORIGINS | APIで許可するフロントエンドの完全なオリジン。複数はカンマ区切り。空の場合は同一オリジンのみ |
+| REQUIRE_HTTPS | true で HTTP を拒否。/api/health を除く |
+| FORWARDED_ALLOW_IPS | 接続元・プロトコルの転送ヘッダーを信頼するプロキシの範囲 |
+| UPLOADS_PER_MINUTE | IP当たりの受付回数。既定24、Render設定16 |
+| MAX_UPLOADS | 同時に受信する画像数。既定3、Render設定2 |
+| DISABLE_DOCS | 1 で /docs と /redoc を停止 |
+
+ARMや異なるプロバイダでの動作はその環境で再検証してください。GitHub Actions の Test published ScoreFlow は公開URLに対する手動テストです。実行時に candidate をオンにすると本番と同じ静的ビルドを作って localhost で試験します。オフの場合は本番の検証です。別の公開先に移す場合は .github/workflows/published.yml の BASE_URL を合わせます。
